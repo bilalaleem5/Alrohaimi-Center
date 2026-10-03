@@ -451,26 +451,16 @@ export function DualFlagshipShowcase() {
                     <circle cx="200" cy="200" r="40" stroke="#b88a3b" strokeWidth="1" opacity="0.4" />
                     <text
                       x="200"
-                      y="198"
+                      y="200"
                       textAnchor="middle"
+                      dominantBaseline="central"
                       fill="#e4c885"
-                      fontSize="9"
+                      fontSize={ar ? "11.5" : "10"}
                       fontWeight="bold"
-                      fontFamily="monospace"
-                      letterSpacing="1"
+                      fontFamily={ar ? "sans-serif" : "monospace"}
+                      letterSpacing={ar ? "normal" : "1.5"}
                     >
-                      AGENCY
-                    </text>
-                    <text
-                      x="200"
-                      y="210"
-                      textAnchor="middle"
-                      fill="#ffffff"
-                      fontSize="10"
-                      fontWeight="bold"
-                      fontFamily="sans-serif"
-                    >
-                      الإنسان
+                      {ar ? "الفاعلية" : "AGENCY"}
                     </text>
 
                     {/* 6 Nodes Around Perimeter (60 degrees apart) */}
@@ -700,16 +690,16 @@ export function DualFlagshipShowcase() {
 
                     {/* Cardinal Virtues on Perimeter */}
                     <text x="200" y="20" textAnchor="middle" fill="#0c1836" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
-                      {ar ? "الرشاد · WISDOM" : "WISDOM · الرشاد"}
+                      {ar ? "الرشاد" : "WISDOM"}
                     </text>
                     <text x="380" y="204" textAnchor="end" fill="#0c1836" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
-                      {ar ? "السيادة · SOVEREIGNTY" : "SOVEREIGNTY · السيادة"}
+                      {ar ? "السيادة" : "SOVEREIGNTY"}
                     </text>
                     <text x="200" y="390" textAnchor="middle" fill="#0c1836" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
-                      {ar ? "التحول · TRANSFORMATION" : "TRANSFORMATION · التحول"}
+                      {ar ? "التحول" : "TRANSFORMATION"}
                     </text>
                     <text x="20" y="204" textAnchor="start" fill="#0c1836" fontSize="10" fontWeight="bold" fontFamily="sans-serif">
-                      {ar ? "الاستشراف · FORESIGHT" : "FORESIGHT · الاستشراف"}
+                      {ar ? "الاستشراف" : "FORESIGHT"}
                     </text>
 
                     {/* Central Core Compass Hub */}
@@ -717,26 +707,16 @@ export function DualFlagshipShowcase() {
                     <circle cx="200" cy="200" r="42" stroke="#0284c7" strokeWidth="1" opacity="0.5" />
                     <text
                       x="200"
-                      y="198"
+                      y="200"
                       textAnchor="middle"
+                      dominantBaseline="central"
                       fill="#7dd3fc"
-                      fontSize="9"
+                      fontSize={ar ? "12" : "9.5"}
                       fontWeight="bold"
-                      fontFamily="monospace"
-                      letterSpacing="1"
+                      fontFamily={ar ? "sans-serif" : "monospace"}
+                      letterSpacing={ar ? "normal" : "1.5"}
                     >
-                      LEADERSHIP
-                    </text>
-                    <text
-                      x="200"
-                      y="210"
-                      textAnchor="middle"
-                      fill="#ffffff"
-                      fontSize="10"
-                      fontWeight="bold"
-                      fontFamily="sans-serif"
-                    >
-                      القيادة
+                      {ar ? "القيادة" : "LEADERSHIP"}
                     </text>
 
                     {/* Rotating Navigational Needle Pointing to Active Program Angle */}
