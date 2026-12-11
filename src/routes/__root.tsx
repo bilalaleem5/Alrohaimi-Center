@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Shell, SiteProvider, RoyalEmblem, Arrow } from "../components/site";
+import { CmsProvider } from "../lib/cms-store";
 
 function NotFoundComponent() {
   return (
@@ -117,11 +118,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <SiteProvider>
-        <Shell>
-          <Outlet />
-        </Shell>
-      </SiteProvider>
+      <CmsProvider>
+        <SiteProvider>
+          <Shell>
+            <Outlet />
+          </Shell>
+        </SiteProvider>
+      </CmsProvider>
     </QueryClientProvider>
   );
 }

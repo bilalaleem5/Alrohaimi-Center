@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCms } from "../lib/cms-store";
 import {
   PageHero,
   SectionLabel,
@@ -59,6 +60,8 @@ function ResearchSeriesPage() {
   const [selectedPublication, setSelectedPublication] = useState<ARSPublication | null>(null);
   const [peerModalPub, setPeerModalPub] = useState<ARSPublication | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [peerSentRef, setPeerSentRef] = useState<string | null>(null);
+  const cms = useCms();
 
   const handleCopyCitation = (citation: string, id: string) => {
     navigator.clipboard.writeText(citation);
@@ -386,11 +389,38 @@ function ResearchSeriesPage() {
                 : "The Center welcomes peer feedback, research replication, and empirical testing partnerships for this publication."}
             </p>
 
+            {peerSentRef ? (
+              <div className="mt-6 text-center space-y-3">
+                <CheckCircle2 size={36} className="mx-auto text-emerald-600" />
+                <p className="font-mono text-xs font-bold text-[#b88a3b]">Reference: {peerSentRef}</p>
+                <p className="text-xs text-[#4e5e7b]">
+                  {ar ? "تم تسجيل مقترحكم البحثي بنجاح." : "Your peer engagement proposal has been recorded."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPeerSentRef(null);
+                    setPeerModalPub(null);
+                  }}
+                  className="rounded-xl bg-[#0c1836] px-5 py-2 text-xs font-bold text-[#dfbe7a]"
+                >
+                  {ar ? "إغلاق" : "Done"}
+                </button>
+              </div>
+            ) : (
             <form
-              onSubmit={(e) => {
+              onSubmit={(e: FormEvent<HTMLFormElement>) => {
                 e.preventDefault();
-                alert(ar ? "شكرًا لاهتمامكم. سيتواصل معكم الفريق الأكاديمي للمركز." : "Thank you for your interest. The Center academic team will contact you shortly.");
-                setPeerModalPub(null);
+                const fd = new FormData(e.currentTarget);
+                const created = cms.addInquiry({
+                  source: "collaboration",
+                  fullName: String(fd.get("fullName") || ""),
+                  organization: String(fd.get("organization") || ""),
+                  email: String(fd.get("email") || ""),
+                  subjectOrTrack: `Peer Engagement: ${peerModalPub.code}`,
+                  message: String(fd.get("message") || ""),
+                });
+                setPeerSentRef(created.referenceCode);
               }}
               className="mt-5 space-y-3"
             >
@@ -399,6 +429,7 @@ function ResearchSeriesPage() {
                   {ar ? "الاسم واللقب الأكاديمي" : "Full Name & Academic Title"}
                 </label>
                 <input
+                  name="fullName"
                   required
                   type="text"
                   placeholder={ar ? "مثال: د. فهد الأحمدي" : "e.g. Dr. Jane Smith"}
@@ -411,6 +442,7 @@ function ResearchSeriesPage() {
                   {ar ? "الجامعة أو المؤسسة البحثية" : "University or Affiliation"}
                 </label>
                 <input
+                  name="organization"
                   required
                   type="text"
                   placeholder={ar ? "جامعة الملك سعود / Harvard University" : "Institution name"}
@@ -423,6 +455,7 @@ function ResearchSeriesPage() {
                   {ar ? "البريد الإلكتروني المؤسسي" : "Institutional Email"}
                 </label>
                 <input
+                  name="email"
                   required
                   type="email"
                   placeholder="name@university.edu"
@@ -435,6 +468,7 @@ function ResearchSeriesPage() {
                   {ar ? "طبيعة المشاركة المقترحة" : "Collaboration Scope"}
                 </label>
                 <textarea
+                  name="message"
                   rows={3}
                   required
                   placeholder={ar ? "اكتب نبذة عن مساهمتك البحثية أو مقترح التحكيم..." : "Describe your intended research contribution or peer critique..."}
@@ -458,6 +492,7 @@ function ResearchSeriesPage() {
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
       )}

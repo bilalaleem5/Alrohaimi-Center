@@ -84,7 +84,7 @@ function Units() {
 
           <div className="grid gap-8 md:grid-cols-2">
             {primaryUnits[lang].map((unit, i) => {
-              const IconComp = unitIcons[i % unitIcons.length];
+              const IconComp = unitIcons[i % unitIcons.length] ?? unitIcons[0]!;
               return (
                 <div
                   key={unit.id}

@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Search, X, BookOpen, Layers, Award, Sparkles, Building2 } from "lucide-react";
 import { useLanguage } from "./site";
-import { leadershipPrograms, primaryUnits, publications, research, alrohaimiResearchSeries, foundationalIntellectualWorks } from "../lib/content";
+import { primaryUnits, research, alrohaimiResearchSeries } from "../lib/content";
+import { useCms } from "../lib/cms-store";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface SearchModalProps {
 
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const { lang } = useLanguage();
+  const { state: cmsState } = useCms();
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -34,24 +36,26 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   // Search through ARS
   const matchingARS = alrohaimiResearchSeries.filter(
     (item) =>
-      item.arsNumber.toLowerCase().includes(q) ||
-      item.title.toLowerCase().includes(q) ||
-      item.abstract.toLowerCase().includes(q) ||
+      item.code.toLowerCase().includes(q) ||
+      item.title.en.toLowerCase().includes(q) ||
+      item.title.ar.includes(q) ||
+      item.abstract.en.toLowerCase().includes(q) ||
+      item.abstract.ar.includes(q) ||
       item.keywords.some((k) => k.toLowerCase().includes(q))
   );
 
-  // Search through FIW
-  const matchingFIW = foundationalIntellectualWorks.filter(
+  // Search through FIW / Works
+  const matchingFIW = cmsState.works.filter(
     (w) =>
-      w.fiwNumber.toLowerCase().includes(q) ||
-      w.title.toLowerCase().includes(q) ||
-      w.arabicTitle.includes(q) ||
+      w.code.toLowerCase().includes(q) ||
+      w.title.en.toLowerCase().includes(q) ||
+      w.title.ar.includes(q) ||
       w.description.en.toLowerCase().includes(q) ||
       w.description.ar.includes(q)
   );
 
   // Search through programs
-  const matchingPrograms = leadershipPrograms.filter(
+  const matchingPrograms = cmsState.programs.filter(
     (p) =>
       p.title.toLowerCase().includes(q) ||
       p.arabicTitle.includes(q) ||
@@ -67,7 +71,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   );
 
   // Search through publications
-  const matchingPubs = publications.filter(
+  const matchingPubs = cmsState.papers.filter(
     (p) =>
       p.title.en.toLowerCase().includes(q) ||
       p.title.ar.includes(q) ||
@@ -77,7 +81,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
   // Search research pillars
   const matchingResearch = research[lang].filter(
-    ([title, desc]) => title.toLowerCase().includes(q) || desc.toLowerCase().includes(q)
+    ([title = "", desc = ""]) => title.toLowerCase().includes(q) || desc.toLowerCase().includes(q)
   );
 
   const hasResults =
@@ -160,15 +164,15 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-display text-sm font-bold text-[#0c1836]">
-                            <span className="font-mono text-xs text-[#b88a3b] me-2 font-bold">{item.arsNumber}:</span>
-                            {item.title}
+                            <span className="font-mono text-xs text-[#b88a3b] me-2 font-bold">{item.code}:</span>
+                            {lang === "ar" ? item.title.ar : item.title.en}
                           </p>
                           <span className="shrink-0 rounded-full bg-[#f5f0e6] px-2 py-0.5 font-mono text-[9px] text-[#718096]">
-                            {item.scientificStatus}
+                            {lang === "ar" ? item.arabicScientificStatus : item.scientificStatus}
                           </span>
                         </div>
                         <p className="line-clamp-1 mt-1 text-xs text-[#4e5e7b]">
-                          {item.abstract}
+                          {lang === "ar" ? item.abstract.ar : item.abstract.en}
                         </p>
                       </Link>
                     ))}
@@ -193,11 +197,11 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-display text-sm font-bold text-[#0c1836]">
-                            <span className="font-mono text-xs text-[#b88a3b] me-2 font-bold">{w.fiwNumber}:</span>
-                            {lang === "ar" ? w.arabicTitle : w.title}
+                            <span className="font-mono text-xs text-[#b88a3b] me-2 font-bold">{w.code}:</span>
+                            {lang === "ar" ? w.title.ar || w.title.en : w.title.en}
                           </p>
                           <span className="shrink-0 rounded-full bg-[#f5f0e6] px-2 py-0.5 font-mono text-[9px] text-[#718096]">
-                            {w.workType}
+                            {w.category || (lang === "ar" ? w.classification.ar : w.classification.en)}
                           </span>
                         </div>
                         <p className="line-clamp-1 mt-1 text-xs text-[#4e5e7b]">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   PageHero,
@@ -6,11 +6,8 @@ import {
   useLanguage,
   Arrow,
 } from "../components/site";
-import {
-  foundationalIntellectualWorks,
-  centerInfo,
-  type FoundationalWork,
-} from "../lib/content";
+import { centerInfo } from "../lib/content";
+import { useCms } from "../lib/cms-store";
 import {
   BookOpen,
   Compass,
@@ -22,7 +19,8 @@ import {
   GraduationCap,
   Globe2,
   BookmarkCheck,
-  FileCheck2,
+  CheckCircle2,
+  Send,
 } from "lucide-react";
 
 export const Route = createFileRoute("/foundational-works")({
@@ -55,11 +53,19 @@ export const Route = createFileRoute("/foundational-works")({
 function FoundationalWorksPage() {
   const { lang } = useLanguage();
   const ar = lang === "ar";
-  const [activeTab, setActiveTab] = useState<string>("fiw-001");
+  const cms = useCms();
+  const works = cms.state.works;
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const filteredWorks = works.filter(
+    (w) => categoryFilter === "all" || w.category === categoryFilter,
+  );
+  const [activeTab, setActiveTab] = useState<string>(works[0]?.id || "work-gene-latency");
+  const [reqSentRef, setReqSentRef] = useState<string | null>(null);
 
   const currentWork =
-    foundationalIntellectualWorks.find((w) => w.id === activeTab) ||
-    foundationalIntellectualWorks[0];
+    filteredWorks.find((w) => w.id === activeTab) ||
+    filteredWorks[0] ||
+    works[0];
 
   return (
     <>
@@ -100,33 +106,85 @@ function FoundationalWorksPage() {
         </div>
       </section>
 
-      {/* 3. Interactive Three Foundational Works Tabs */}
+      {/* 3. Interactive Works & Books Catalog */}
       <section className="border-b border-amber-900/15 bg-[#fbf9f5] py-16 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
-          {/* Tab Selector Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-            {foundationalIntellectualWorks.map((work) => {
-              const isSelected = activeTab === work.id;
+          {/* Category Filter Pills (Left-aligned editorial style) */}
+          <div className="flex flex-wrap items-center gap-2 mb-10">
+            {[
+              { id: "all", label: ar ? "جميع الأعمال" : "All works" },
+              { id: "Science", label: ar ? "العلوم" : "Science" },
+              { id: "Leadership", label: ar ? "القيادة" : "Leadership" },
+              { id: "Thought and literature", label: ar ? "الفكر والأدب" : "Thought and literature" },
+            ].map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setCategoryFilter(cat.id)}
+                className={`rounded-full px-5 py-2 text-xs font-bold transition ${
+                  categoryFilter === cat.id
+                    ? "bg-[#0c1836] text-[#dfbe7a] shadow-sm"
+                    : "border border-amber-900/15 bg-white text-[#0c1836] hover:bg-[#f5f0e6]"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Editorial Book Cover Grid (4-column like alrohaimitheory.org/en/works/) */}
+          <div className="grid grid-cols-2 items-start gap-6 sm:grid-cols-3 lg:grid-cols-4 mb-16">
+            {filteredWorks.map((work) => {
+              const isSelected = currentWork?.id === work.id;
               return (
                 <button
                   key={work.id}
                   type="button"
-                  onClick={() => setActiveTab(work.id)}
-                  className={`flex items-center gap-2.5 rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold transition-all duration-300 ${
-                    isSelected
-                      ? "bg-[#0c1836] text-[#dfbe7a] shadow-md scale-105"
-                      : "border border-amber-900/15 bg-white text-[#0c1836] hover:bg-[#f5f0e6]"
-                  }`}
+                  onClick={() => {
+                    setActiveTab(work.id);
+                    document.getElementById("work-dossier")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                  className="group flex w-full flex-col items-stretch justify-start text-left focus:outline-none"
                 >
-                  <span className="font-mono text-xs text-amber-700">{work.code}</span>
-                  <span>{ar ? work.title.ar : work.title.en}</span>
+                  <div
+                    className={`relative aspect-[3/4] w-full overflow-hidden rounded-2xl border bg-[#0c1836] transition-all duration-300 ${
+                      isSelected
+                        ? "border-[#b88a3b] ring-2 ring-[#b88a3b] shadow-xl scale-[1.01]"
+                        : "border-amber-900/15 shadow-md group-hover:-translate-y-1 group-hover:shadow-xl"
+                    }`}
+                  >
+                    {work.coverImage ? (
+                      <img
+                        src={work.coverImage}
+                        alt={ar ? work.title.ar || work.title.en : work.title.en}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col justify-between p-6 text-white">
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#dfbe7a]">
+                          {work.code}
+                        </span>
+                        <span className="font-display text-lg font-bold leading-snug">
+                          {ar ? work.title.ar || work.title.en : work.title.en}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="mt-3 text-[11px] font-semibold text-[#8c641e]">
+                    {ar ? work.classification.ar : work.classification.en}
+                  </p>
+                  <h3 className="mt-1 font-display text-sm sm:text-base font-bold leading-snug text-[#0c1836] group-hover:text-[#b88a3b] transition-colors">
+                    {ar ? work.title.ar || work.title.en : work.title.en}
+                  </h3>
                 </button>
               );
             })}
           </div>
 
           {/* Active Work Detailed Showcase */}
-          <div className="rounded-3xl border border-amber-900/20 bg-white p-8 lg:p-14 shadow-lg">
+          {currentWork ? (
+          <div id="work-dossier" className="scroll-mt-24 rounded-3xl border border-amber-900/20 bg-white p-8 lg:p-14 shadow-lg">
             <div className="grid gap-12 lg:grid-cols-12 items-start">
               {/* Left Column: Metadata & Core Conceptual Blueprint */}
               <div className="lg:col-span-7">
@@ -157,6 +215,42 @@ function FoundationalWorksPage() {
                   </p>
                 </div>
 
+                {/* Publication Metadata (ISBN, Edition, Legal Deposit, Language) */}
+                {(currentWork.language || currentWork.edition || currentWork.isbn || currentWork.legalDeposit) && (
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2 rounded-2xl border border-[#0c1836]/10 bg-white p-4 text-xs">
+                    {currentWork.language && (
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase text-[#b88a3b]">
+                          {ar ? "اللغة" : "Language"}
+                        </span>
+                        <p className="mt-0.5 font-semibold text-[#0c1836]">{currentWork.language}</p>
+                      </div>
+                    )}
+                    {currentWork.edition && (
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase text-[#b88a3b]">
+                          {ar ? "الطبعة" : "Edition"}
+                        </span>
+                        <p className="mt-0.5 font-semibold text-[#0c1836]">{currentWork.edition}</p>
+                      </div>
+                    )}
+                    {currentWork.isbn && (
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase text-[#b88a3b]">ISBN</span>
+                        <p className="mt-0.5 font-mono font-semibold text-[#0c1836]">{currentWork.isbn}</p>
+                      </div>
+                    )}
+                    {currentWork.legalDeposit && (
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase text-[#b88a3b]">
+                          {ar ? "الإيداع النظامي" : "Legal deposit"}
+                        </span>
+                        <p className="mt-0.5 font-mono font-semibold text-[#0c1836]">{currentWork.legalDeposit}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Key Conceptual Highlights */}
                 <div className="mt-8 space-y-3">
                   <span className="font-mono text-xs uppercase font-bold text-amber-900 tracking-wider block">
@@ -171,8 +265,17 @@ function FoundationalWorksPage() {
                 </div>
               </div>
 
-              {/* Right Column: Supported Applications & Executive Vehicle */}
+              {/* Right Column: Book Cover + Supported Applications */}
               <div className="lg:col-span-5 flex flex-col justify-between h-full space-y-6">
+                {currentWork.coverImage && (
+                  <div className="overflow-hidden rounded-2xl border border-amber-900/15 bg-[#fbf9f5] p-5 flex justify-center">
+                    <img
+                      src={currentWork.coverImage}
+                      alt={ar ? currentWork.title.ar || currentWork.title.en : currentWork.title.en}
+                      className="max-h-80 w-auto rounded-xl border border-amber-900/15 object-cover shadow-lg"
+                    />
+                  </div>
+                )}
                 <div className="rounded-2xl border border-amber-900/15 bg-gradient-to-br from-[#fbf9f5] via-white to-[#f5f0e6] p-6 shadow-xs">
                   <div className="flex items-center gap-2 border-b border-amber-900/10 pb-3">
                     <GraduationCap className="text-amber-800" size={18} />
@@ -221,32 +324,121 @@ function FoundationalWorksPage() {
               </div>
             </div>
           </div>
+          ) : null}
         </div>
       </section>
 
-      {/* 4. Global Inquiries & Reference Access */}
+      {/* 4. Global Inquiries & Reference Access (Connected to Admin Portal) */}
       <section className="bg-white py-16 px-6 lg:px-12">
-        <div className="mx-auto max-w-[1440px] text-center max-w-3xl">
-          <SectionLabel>{ar ? "الوصول المعرفي" : "Knowledge Access"}</SectionLabel>
-          <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0c1836]">
-            {ar
-              ? "طلب مراجع ومصنفات المدرسة السعودية للقيادة الواعية"
-              : "Institutional Reference Copies & Academic Inquiries"}
-          </h3>
-          <p className="mt-3 text-sm text-[#4e5e7b] leading-relaxed">
-            {ar
-              ? "يتاح للمؤسسات الحكومية والجامعات والباحثين طلب نسخ من المعجم المفاهيمي وأدلة المدرسة السعودية للقيادة الواعية."
-              : "Government entities, universities, and academic researchers may request reference copies of the Conceptual Lexicon and School frameworks."}
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-4">
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-[#0c1836] px-6 py-3 text-xs font-bold text-[#dfbe7a] hover:bg-[#182952] transition-colors"
-            >
-              <span>{ar ? "طلب تواصل واعتماد أكاديمي" : "Request Institutional Access"}</span>
-              <Arrow />
-            </Link>
+        <div className="mx-auto max-w-3xl">
+          <div className="text-center">
+            <SectionLabel>{ar ? "الوصول المعرفي" : "Knowledge Access"}</SectionLabel>
+            <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0c1836]">
+              {ar
+                ? "طلب نسخ مرجعية ومصنفات المركز"
+                : "Request Reference Copies & Book Inquiries"}
+            </h3>
+            <p className="mt-3 text-sm text-[#4e5e7b] leading-relaxed">
+              {ar
+                ? "يتاح للمؤسسات والجامعات والباحثين طلب نسخ من الكتب والمراجع التأسيسية مباشرة عبر النموذج أدناه."
+                : "Institutions, universities, and researchers may request reference copies or licensing details for any book below."}
+            </p>
           </div>
+
+          {reqSentRef ? (
+            <div className="mt-8 rounded-3xl border border-[#b88a3b]/30 bg-[#fbf9f5] p-8 text-center">
+              <CheckCircle2 size={36} className="mx-auto text-emerald-600" />
+              <h4 className="mt-3 font-display text-xl font-bold text-[#0c1836]">
+                {ar ? "تم تسجيل طلب المرجع" : "Reference Request Registered"}
+              </h4>
+              <p className="mt-1 font-mono text-xs font-bold text-[#b88a3b]">
+                {ar ? "الرقم المرجعي:" : "Reference:"} {reqSentRef}
+              </p>
+              <button
+                type="button"
+                onClick={() => setReqSentRef(null)}
+                className="mt-4 rounded-full bg-[#0c1836] px-5 py-2 text-xs font-bold text-[#dfbe7a]"
+              >
+                {ar ? "تقديم طلب آخر" : "Submit another request"}
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e: FormEvent<HTMLFormElement>) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                const created = cms.addInquiry({
+                  source: "work",
+                  fullName: String(fd.get("fullName") || ""),
+                  organization: String(fd.get("organization") || ""),
+                  email: String(fd.get("email") || ""),
+                  subjectOrTrack: `Book/Work Request: ${String(fd.get("bookTitle") || "")}`,
+                  message: String(fd.get("message") || "Reference copy request"),
+                });
+                setReqSentRef(created.referenceCode);
+                e.currentTarget.reset();
+              }}
+              className="mt-8 grid gap-4 rounded-3xl border border-[#0c1836]/10 bg-[#fbf9f5] p-6 md:grid-cols-2 md:p-8"
+            >
+              <label className="text-xs font-bold text-[#0c1836]">
+                {ar ? "الاسم الكامل" : "Full Name"} *
+                <input
+                  name="fullName"
+                  required
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#0c1836]/15 bg-white px-3 text-xs"
+                />
+              </label>
+              <label className="text-xs font-bold text-[#0c1836]">
+                {ar ? "البريد الإلكتروني" : "Email"} *
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#0c1836]/15 bg-white px-3 text-xs"
+                />
+              </label>
+              <label className="text-xs font-bold text-[#0c1836]">
+                {ar ? "المؤسسة / الجامعة" : "Institution / Organization"} *
+                <input
+                  name="organization"
+                  required
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#0c1836]/15 bg-white px-3 text-xs"
+                />
+              </label>
+              <label className="text-xs font-bold text-[#0c1836]">
+                {ar ? "الكتاب / العمل المطلوب" : "Book / Work"}
+                <select
+                  name="bookTitle"
+                  defaultValue={currentWork?.title.en || ""}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-[#0c1836]/15 bg-white px-3 text-xs"
+                >
+                  {works.map((w) => (
+                    <option key={w.id} value={w.title.en}>
+                      {ar ? w.title.ar || w.title.en : w.title.en}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs font-bold text-[#0c1836] md:col-span-2">
+                {ar ? "تفاصيل الطلب" : "Request Notes"}
+                <textarea
+                  name="message"
+                  rows={2}
+                  placeholder={ar ? "نسخة ورقية، ترخيص مؤسسي، أو استفسار أكاديمي..." : "Reference copy, institutional licensing, or academic inquiry..."}
+                  className="mt-1.5 w-full rounded-xl border border-[#0c1836]/15 bg-white p-3 text-xs"
+                />
+              </label>
+              <div className="md:col-span-2">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0c1836] px-6 py-3 text-xs font-bold text-[#dfbe7a] hover:bg-[#182952]"
+                >
+                  <Send size={14} />
+                  <span>{ar ? "إرسال طلب المرجع" : "Submit Reference Request"}</span>
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </section>
     </>

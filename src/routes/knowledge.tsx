@@ -6,7 +6,8 @@ import {
   useLanguage,
   Arrow,
 } from "../components/site";
-import { outputs, publications } from "../lib/content";
+import { outputs } from "../lib/content";
+import { useCms } from "../lib/cms-store";
 import researchLightImg from "../assets/research_light.jpg";
 import { BookOpen, Search, Download, FileText, Sparkles, HelpCircle, Check, Copy, ArrowUpRight } from "lucide-react";
 
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/knowledge")({
 function Knowledge() {
   const { lang } = useLanguage();
   const ar = lang === "ar";
+  const { state: cmsState } = useCms();
 
   const categories = ar
     ? [
@@ -60,7 +62,7 @@ function Knowledge() {
   const [searchTerm, setSearchTerm] = useState("");
   const [citationCopied, setCitationCopied] = useState<string | null>(null);
 
-  const filteredPubs = publications.filter((p) => {
+  const filteredPubs = cmsState.papers.filter((p) => {
     const matchesCategory =
       activeCategory === categories[0] ||
       (ar ? p.arabicCategory === activeCategory : p.category === activeCategory);
@@ -216,7 +218,7 @@ function Knowledge() {
                     </h3>
 
                     <p className="mt-2 font-mono text-xs font-bold text-[#b88a3b]">
-                      {pub.author} · {pub.pages}
+                      {pub.author} · {pub.date}
                     </p>
 
                     <p className="mt-4 text-sm leading-relaxed text-[#4e5e7b]">

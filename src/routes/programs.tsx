@@ -7,7 +7,7 @@ import {
   Button,
   Arrow,
 } from "../components/site";
-import { leadershipPrograms, type ProgramItem } from "../lib/content";
+import { useCms, type DynamicProgram } from "../lib/cms-store";
 import { ProgramModal } from "../components/ProgramModal";
 import leadershipLightImg from "../assets/leadership_light.jpg";
 import { Clock, Users, BookOpen, Award, CheckCircle2, Calendar, Sparkles, Building, Landmark, Compass, ArrowUpRight, ShieldCheck } from "lucide-react";
@@ -43,7 +43,8 @@ export const Route = createFileRoute("/programs")({
 function Programs() {
   const { lang } = useLanguage();
   const ar = lang === "ar";
-  const [selectedProgram, setSelectedProgram] = useState<ProgramItem | null>(null);
+  const { state: cmsState } = useCms();
+  const [selectedProgram, setSelectedProgram] = useState<DynamicProgram | null>(null);
   const [selectedFilter, setSelectedFilter] = useState<string>("all");
   const [activeDelivery, setActiveDelivery] = useState<number>(0);
 
@@ -81,17 +82,19 @@ function Programs() {
   ];
 
   const filterTabs = [
-    { id: "all", label: ar ? "كافة البرامج (08)" : "All Programs (08)" },
+    { id: "all", label: ar ? `كافة البرامج (${cmsState.programs.length})` : `All Courses (${cmsState.programs.length})` },
+    { id: "public", label: ar ? "التعليم العام والمفتوح" : "Public Education" },
+    { id: "executive", label: ar ? "البرامج التنفيذية والمهنية" : "Professional & Executive" },
     { id: "csuite", label: ar ? "الوزراء والقيادات العليا" : "Ministers & C-Suite" },
     { id: "digital", label: ar ? "الذكاء الاصطناعي والتحول" : "AI & Digital Agency" },
-    { id: "academic", label: ar ? "القيادات الجامعية" : "University Leaders" },
   ];
 
-  const filteredPrograms = leadershipPrograms.filter((p) => {
+  const filteredPrograms = cmsState.programs.filter((p) => {
     if (selectedFilter === "all") return true;
+    if (selectedFilter === "public") return p.track === "Public education";
+    if (selectedFilter === "executive") return p.track !== "Public education";
     if (selectedFilter === "csuite") return p.id.includes("decision") || p.id.includes("civilizational");
     if (selectedFilter === "digital") return p.id.includes("ai") || p.id.includes("cognitive");
-    if (selectedFilter === "academic") return p.id.includes("university") || p.id.includes("human");
     return true;
   });
 
@@ -135,7 +138,7 @@ function Programs() {
               : "Bespoke executive cohorts for ministries, sovereign authorities, and national champions"}
           </p>
           <button
-            onClick={() => setSelectedProgram(leadershipPrograms[0])}
+            onClick={() => setSelectedProgram(cmsState.programs[0] || null)}
             className="font-bold text-[#b88a3b] hover:text-[#0c1836] transition-colors"
           >
             {ar ? "طلب ترشيح مؤسسي ←" : "Request Nomination ←"}
@@ -203,29 +206,31 @@ function Programs() {
                 className="group cursor-pointer relative flex flex-col justify-between rounded-3xl border border-[#0c1836]/10 bg-white p-8 transition-all duration-300 hover:border-[#b88a3b]/50 hover:shadow-md"
               >
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs font-black tracking-widest text-[#b88a3b]">
-                      PROGRAM 0{leadershipPrograms.findIndex((x) => x.id === prog.id) + 1}
+                      {prog.track === "Public education"
+                        ? ar ? "التعليم العام" : "PUBLIC EDUCATION"
+                        : ar ? "برنامج تنفيذي" : "EXECUTIVE TRACK"}
                     </span>
                     <span className="rounded-full bg-[#f5f0e6] px-3 py-1 font-mono text-[10px] font-bold text-[#0c1836]">
-                      {ar ? prog.arabicDuration : prog.duration}
+                      {ar ? prog.arabicDuration || prog.duration : prog.duration}
                     </span>
                   </div>
 
                   <h3 className="mt-4 font-display text-2xl font-bold leading-snug text-[#0c1836] transition-colors group-hover:text-[#b88a3b]">
-                    {ar ? prog.arabicTitle : prog.title}
+                    {ar ? prog.arabicTitle || prog.title : prog.title}
                   </h3>
 
                   <p className="mt-3 text-sm leading-relaxed text-[#4e5e7b]">
-                    {ar ? prog.arabicDescription : prog.description}
+                    {ar ? prog.arabicDescription || prog.description : prog.description}
                   </p>
 
                   <div className="mt-6 rounded-xl border border-[#0c1836]/10 bg-[#fbf9f5] p-3.5">
                     <p className="font-mono text-[9px] uppercase tracking-wider text-[#b88a3b] font-bold">
-                      {ar ? "الفئة المستهدفة" : "Target Audience"}
+                      {prog.fee ? (ar ? "الرسوم / الفئة" : "Fee & Audience") : ar ? "الفئة المستهدفة" : "Target Audience"}
                     </p>
                     <p className="mt-1 text-xs font-semibold text-[#0c1836]">
-                      {ar ? prog.arabicAudience : prog.audience}
+                      {prog.fee || (ar ? prog.arabicAudience : prog.audience)}
                     </p>
                   </div>
                 </div>
@@ -320,7 +325,7 @@ function Programs() {
             </p>
             <div className="mt-8">
               <Button
-                onClick={() => setSelectedProgram(leadershipPrograms[0])}
+                onClick={() => setSelectedProgram(cmsState.programs[0] || null)}
                 className="bg-gradient-to-r from-[#b88a3b] to-[#996515] text-white font-bold shadow-gold hover:from-[#c59642] hover:to-[#a77019]"
               >
                 {ar ? "تقديم طلب ترشيح لمؤسستك" : "Request Institutional Cohort Consultation"}

@@ -164,6 +164,39 @@ function About() {
                   {ar ? "أصالة التراث، رؤية 2030، والعمق الحضاري" : "SAUDI HERITAGE & VISION 2030 DEPTH"}
                 </span>
               </div>
+
+              {/* Founder Academic Profiles (from alrohaimitheory.org/en/founder/) */}
+              <div className="mt-6 rounded-2xl border border-[#0c1836]/10 bg-white/90 p-5 shadow-xs">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#b88a3b]">
+                  {ar ? "الملف الأكاديمي للمؤسس" : "Founder Academic Profile"}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#4e5e7b]">
+                  {ar
+                    ? "الدكتور عبدالمحسن بن حميد الرحيمي — أكاديمي في علم الأدوية بكلية الصيدلة بجامعة شقراء، حاصل على الدكتوراه من جامعة تافتس (Tufts University)، وكاتب في الصحافة السعودية والعربية (سلسلة «الوعي السعودي»)."
+                    : "Abdulmohsen H. Alrohaimi — pharmacology academic at the College of Pharmacy, Shaqra University, with a PhD in pharmacology from Tufts University; author and writer of the «الوعي السعودي» essay series."}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3 font-mono text-[11px] font-semibold text-[#0c1836]">
+                  <a href="https://orcid.org/0000-0001-9107-773X" target="_blank" rel="noreferrer" className="text-amber-800 hover:underline">
+                    ORCID: 0000-0001-9107-773X
+                  </a>
+                  <span>·</span>
+                  <a href="https://www.scopus.com/authid/detail.uri?authorId=56422212800" target="_blank" rel="noreferrer" className="text-amber-800 hover:underline">
+                    Scopus: 56422212800
+                  </a>
+                  <span>·</span>
+                  <a href="https://scholar.google.com/citations?user=ssGwGFAAAAAJ" target="_blank" rel="noreferrer" className="text-amber-800 hover:underline">
+                    Google Scholar
+                  </a>
+                  <span>·</span>
+                  <a href="https://www.linkedin.com/in/dr-abdulmuhsen-alrohaimi" target="_blank" rel="noreferrer" className="text-amber-800 hover:underline">
+                    LinkedIn
+                  </a>
+                  <span>·</span>
+                  <a href="mailto:alrohaimi@su.edu.sa" className="text-amber-800 hover:underline">
+                    alrohaimi@su.edu.sa
+                  </a>
+                </div>
+              </div>
             </div>
 
             {/* Founder High-Res Archival Study Image - Architectural Frame */}

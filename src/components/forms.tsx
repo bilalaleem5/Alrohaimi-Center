@@ -1,11 +1,20 @@
 import { useState, type FormEvent } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import { Button, useLanguage } from "./site";
+import { useCms } from "../lib/cms-store";
 
 export function InquiryForm({ partnership = false }: { partnership?: boolean }) {
   const { lang } = useLanguage();
-  const [sent, setSent] = useState(false);
+  const cms = useCms();
+  const [sentRef, setSentRef] = useState<string | null>(null);
   const [errors, setErrors] = useState(false);
+  const [selectedTrack, setSelectedTrack] = useState("");
+  const [customTrack, setCustomTrack] = useState("");
+
+  const isOtherSelected =
+    selectedTrack === "Other" ||
+    selectedTrack === "Other Inquiries" ||
+    selectedTrack === "أخرى";
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -15,12 +24,32 @@ export function InquiryForm({ partnership = false }: { partnership?: boolean }) 
       form.reportValidity();
       return;
     }
+    const fd = new FormData(form);
+    const chosenTrack = String(fd.get("subjectOrTrack") || "");
+    const finalTrack =
+      isOtherSelected && customTrack.trim()
+        ? `${chosenTrack}: ${customTrack.trim()}`
+        : chosenTrack;
+
+    const created = cms.addInquiry({
+      source: partnership ? "partnership" : "contact",
+      fullName: String(fd.get("fullName") || ""),
+      organization: String(fd.get("organization") || ""),
+      email: fd.get("email") ? String(fd.get("email")) : undefined,
+      country: fd.get("country") ? String(fd.get("country")) : undefined,
+      subjectOrTrack: finalTrack,
+      message: String(fd.get("message") || ""),
+      links: fd.get("links") ? String(fd.get("links")) : undefined,
+      publicNetworkConsent: fd.get("publicNetworkConsent") === "on",
+    });
     setErrors(false);
-    setSent(true);
+    setSentRef(created.referenceCode);
+    setSelectedTrack("");
+    setCustomTrack("");
     form.reset();
   };
 
-  if (sent)
+  if (sentRef)
     return (
       <div className="relative overflow-hidden rounded-3xl border border-[#b88a3b]/30 bg-[#fbf9f5] p-10 text-center shadow-lg">
         <div className="mx-auto grid size-16 place-items-center rounded-full bg-[#b88a3b]/15 text-[#b88a3b]">
@@ -29,13 +58,16 @@ export function InquiryForm({ partnership = false }: { partnership?: boolean }) 
         <h3 className="mt-5 font-display text-2xl font-bold text-[#0c1836]">
           {lang === "ar" ? "تم استلام مراسلتكم بنجاح" : "Your dispatch has been registered"}
         </h3>
+        <p className="mt-2 font-mono text-xs font-bold text-[#b88a3b]">
+          {lang === "ar" ? "الرقم المرجعي:" : "Reference:"} {sentRef}
+        </p>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#4e5e7b]">
           {lang === "ar"
             ? "شكرًا لتواصلكم مع مركز الدكتور عبدالمحسن الرحيمي. سيتواصل معكم ممثل الوحدة الأكاديمية المختصة في أقرب وقت."
             : "Thank you for reaching out to Dr. Abdulmohsen Alrohaimi Center. An academic liaison will review your proposal promptly."}
         </p>
         <Button
-          onClick={() => setSent(false)}
+          onClick={() => setSentRef(null)}
           className="mt-6 border border-[#0c1836]/20 bg-[#0c1836] text-white hover:bg-[#1a2d5a]"
         >
           {lang === "ar" ? "إرسال مراسلة أخرى" : "Send another dispatch"}
@@ -54,34 +86,43 @@ export function InquiryForm({ partnership = false }: { partnership?: boolean }) 
     >
       <label className="text-sm font-semibold text-[#0c1836]">
         {lang === "ar" ? "الاسم الكامل" : "Full Name"}
-        <input required placeholder={lang === "ar" ? "د. محمد الأحمد" : "Dr. / Prof. / Full Name"} className={`${field} mt-2`} />
+        <input name="fullName" required placeholder={lang === "ar" ? "د. محمد الأحمد" : "Dr. / Prof. / Full Name"} className={`${field} mt-2`} />
       </label>
 
       <label className="text-sm font-semibold text-[#0c1836]">
         {lang === "ar" ? "المنظمة / المؤسسة الأكاديمية" : "Organization / Institution"}
-        <input required placeholder={lang === "ar" ? "جامعة الملك سعود / هيئة استشارية" : "University or Sovereign Entity"} className={`${field} mt-2`} />
+        <input name="organization" required placeholder={lang === "ar" ? "جامعة الملك سعود / هيئة استشارية" : "University or Sovereign Entity"} className={`${field} mt-2`} />
       </label>
 
       {partnership ? (
         <>
           <label className="text-sm font-semibold text-[#0c1836]">
             {lang === "ar" ? "الدولة / المقر" : "Country / Region"}
-            <input required placeholder={lang === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia, UK, etc."} className={`${field} mt-2`} />
+            <input name="country" required placeholder={lang === "ar" ? "المملكة العربية السعودية" : "Saudi Arabia, UK, etc."} className={`${field} mt-2`} />
           </label>
           <label className="text-sm font-semibold text-[#0c1836]">
             {lang === "ar" ? "نوع الشراكة المقترحة" : "Type of Partnership"}
-            <select required className={`${field} mt-2 text-[#0c1836] bg-white`} defaultValue="">
+            <select
+              name="subjectOrTrack"
+              required
+              value={selectedTrack}
+              onChange={(e) => setSelectedTrack(e.target.value)}
+              className={`${field} mt-2 text-[#0c1836] bg-white`}
+            >
               <option value="" disabled className="text-slate-400">
                 {lang === "ar" ? "اختر مسار التعاون" : "Select partnership track"}
               </option>
-              <option>
+              <option value={lang === "ar" ? "شراكة بحثية وتطبيق نماذج" : "Academic Research & Empirical Modeling"}>
                 {lang === "ar" ? "شراكة بحثية وتطبيق نماذج" : "Academic Research & Empirical Modeling"}
               </option>
-              <option>
+              <option value={lang === "ar" ? "تعاون معرفي وترجمة ونشر" : "Knowledge Co-Publishing & Symposia"}>
                 {lang === "ar" ? "تعاون معرفي وترجمة ونشر" : "Knowledge Co-Publishing & Symposia"}
               </option>
-              <option>
+              <option value={lang === "ar" ? "حوار دولي واستشراف المستقبل" : "Global Thought Assembly & Foresight"}>
                 {lang === "ar" ? "حوار دولي واستشراف المستقبل" : "Global Thought Assembly & Foresight"}
+              </option>
+              <option value={lang === "ar" ? "أخرى" : "Other"}>
+                {lang === "ar" ? "أخرى (تحديد مسار مخصص)" : "Other (Specify custom track)"}
               </option>
             </select>
           </label>
@@ -90,11 +131,17 @@ export function InquiryForm({ partnership = false }: { partnership?: boolean }) 
         <>
           <label className="text-sm font-semibold text-[#0c1836]">
             {lang === "ar" ? "البريد الإلكتروني المؤسسي" : "Official Email Address"}
-            <input required type="email" placeholder="name@institution.org" className={`${field} mt-2`} />
+            <input name="email" required type="email" placeholder="name@institution.org" className={`${field} mt-2`} />
           </label>
           <label className="text-sm font-semibold text-[#0c1836]">
             {lang === "ar" ? "الموضوع / التخصص" : "Subject Directorate"}
-            <select required className={`${field} mt-2 text-[#0c1836] bg-white`} defaultValue="">
+            <select
+              name="subjectOrTrack"
+              required
+              value={selectedTrack}
+              onChange={(e) => setSelectedTrack(e.target.value)}
+              className={`${field} mt-2 text-[#0c1836] bg-white`}
+            >
               <option value="" disabled className="text-slate-400">
                 {lang === "ar" ? "اختر موضوع المراسلة" : "Select subject category"}
               </option>
@@ -116,16 +163,30 @@ export function InquiryForm({ partnership = false }: { partnership?: boolean }) 
                     "Other Inquiries",
                   ]
               ).map((x) => (
-                <option key={x}>{x}</option>
+                <option key={x} value={x}>{x}</option>
               ))}
             </select>
           </label>
         </>
       )}
 
+      {isOtherSelected && (
+        <label className="text-sm font-semibold text-[#0c1836] md:col-span-2">
+          {lang === "ar" ? "يرجى كتابة اسم المسار / الموضوع المخصص" : "Specify Custom Track / Subject"} *
+          <input
+            required
+            value={customTrack}
+            onChange={(e) => setCustomTrack(e.target.value)}
+            placeholder={lang === "ar" ? "اكتب الاسم هنا..." : "Enter custom name or topic..."}
+            className={`${field} mt-2`}
+          />
+        </label>
+      )}
+
       <label className="text-sm font-semibold text-[#0c1836] md:col-span-2">
         {lang === "ar" ? "تفاصيل الرسالة أو المقترح" : "Detailed Message / Research Scope"}
         <textarea
+          name="message"
           required
           rows={5}
           placeholder={
@@ -136,6 +197,27 @@ export function InquiryForm({ partnership = false }: { partnership?: boolean }) 
           className={`${field} mt-2 py-3`}
         />
       </label>
+
+      {partnership && (
+        <>
+          <label className="text-sm font-semibold text-[#0c1836]">
+            {lang === "ar" ? "البريد الإلكتروني" : "Email Address"}
+            <input name="email" type="email" placeholder="researcher@university.edu" className={`${field} mt-2`} />
+          </label>
+          <label className="text-sm font-semibold text-[#0c1836]">
+            {lang === "ar" ? "روابط (ORCID، الملف الأكاديمي، أوراق)" : "Links (ORCID, profile, paper)"}
+            <input name="links" placeholder="https://orcid.org/..." className={`${field} mt-2`} />
+          </label>
+          <label className="flex items-start gap-3 text-xs text-[#4e5e7b] md:col-span-2 cursor-pointer">
+            <input name="publicNetworkConsent" type="checkbox" className="mt-1 size-4 rounded accent-amber-600" />
+            <span>
+              {lang === "ar"
+                ? "أوافق على إدراج اسمي ومؤسستي ودولتي علناً في شبكة أبحاث المركز بعد مراجعة الطلب."
+                : "You may list my name, institution and country publicly in the Center's research network (subject to review)."}
+            </span>
+          </label>
+        </>
+      )}
 
       {!partnership && (
         <label className="flex items-start gap-3 text-xs text-[#4e5e7b] md:col-span-2 cursor-pointer">

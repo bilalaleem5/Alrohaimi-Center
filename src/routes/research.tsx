@@ -9,9 +9,9 @@ import {
 import {
   alrohaimiResearchSeries,
   foundationalIntellectualWorks,
-  publications,
   researchDomainsNote,
 } from "../lib/content";
+import { useCms, generateBibtex, generateRis } from "../lib/cms-store";
 import researchLightImg from "../assets/research_light.jpg";
 import {
   BookOpen,
@@ -60,9 +60,12 @@ export const Route = createFileRoute("/research")({
 function ResearchPage() {
   const { lang } = useLanguage();
   const ar = lang === "ar";
+  const { state: cmsState } = useCms();
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedStrand, setSelectedStrand] = useState<string>("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showCiteGuide, setShowCiteGuide] = useState(false);
 
   const handleCopy = (id: string, text: string) => {
     navigator.clipboard?.writeText(text);
@@ -70,15 +73,20 @@ function ResearchPage() {
     setTimeout(() => setCopiedId(null), 2500);
   };
 
-  const filteredPubs = publications.filter((p) => {
+  const strands = Array.from(new Set(cmsState.papers.map((p) => p.strand)));
+
+  const filteredPubs = cmsState.papers.filter((p) => {
+    const matchesStrand = selectedStrand === "all" || p.strand === selectedStrand;
     const q = searchTerm.toLowerCase().trim();
-    if (!q) return true;
+    if (!q) return matchesStrand;
     return (
-      p.title.en.toLowerCase().includes(q) ||
-      p.title.ar.includes(q) ||
-      p.description.en.toLowerCase().includes(q) ||
-      p.description.ar.includes(q) ||
-      p.author.toLowerCase().includes(q)
+      matchesStrand &&
+      (p.title.en.toLowerCase().includes(q) ||
+        p.title.ar.includes(q) ||
+        p.description.en.toLowerCase().includes(q) ||
+        p.description.ar.includes(q) ||
+        p.author.toLowerCase().includes(q) ||
+        (p.doi || "").toLowerCase().includes(q))
     );
   });
 
@@ -132,7 +140,7 @@ function ResearchPage() {
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0c1836] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#dfbe7a] shadow-md transition-all hover:bg-[#1a2d5a]"
                 >
                   <span>{ar ? "استعراض سلسلة الأبحاث" : "Explore Research Series"}</span>
-                  <Arrow className="size-4" />
+                  <Arrow />
                 </Link>
                 <Link
                   to="/intellectual-system"
@@ -377,7 +385,7 @@ function ResearchPage() {
               className="inline-flex items-center gap-2 rounded-full bg-[#0c1836] px-8 py-4 text-xs font-bold uppercase tracking-wider text-[#dfbe7a] shadow-md transition-all hover:bg-[#1a2d5a]"
             >
               <span>{ar ? "تقديم طلب شراكة بحثية" : "Initiate Research Partnership"}</span>
-              <Arrow className="size-4" />
+              <Arrow />
             </Link>
           </div>
         </div>
@@ -390,10 +398,37 @@ function ResearchPage() {
         <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#0c1836]/10 pb-8">
             <div>
-              <SectionLabel>{ar ? "الأرشيف الكامل للمنشورات" : "Publications Archive"}</SectionLabel>
+              <SectionLabel>{ar ? "الأرشيف الكامل للمنشورات" : "Research & Papers"}</SectionLabel>
               <h2 className="font-display text-3xl font-black text-[#0c1836]">
-                {ar ? "فهرس الأوراق والمؤلفات" : "Monographs & Papers Index"}
+                {ar ? "فهرس الأوراق والمؤلفات" : "Research, Preprints & Monographs"}
               </h2>
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#4e5e7b]">
+                <a
+                  href="https://orcid.org/0000-0001-9107-773X"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono font-semibold text-amber-800 hover:underline"
+                >
+                  ORCID: 0000-0001-9107-773X
+                </a>
+                <span>·</span>
+                <a
+                  href="https://www.scopus.com/authid/detail.uri?authorId=56422212800"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono font-semibold text-amber-800 hover:underline"
+                >
+                  Scopus ID: 56422212800
+                </a>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={() => setShowCiteGuide((v) => !v)}
+                  className="font-semibold text-[#0c1836] underline decoration-[#b88a3b] underline-offset-4 hover:text-[#b88a3b]"
+                >
+                  {ar ? "كيفية التوثيق والاقتباس" : "How to cite"}
+                </button>
+              </div>
             </div>
 
             {/* Search Input */}
@@ -402,7 +437,7 @@ function ResearchPage() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder={ar ? "ابحث في العنوان أو المؤلف..." : "Search publications..."}
+                placeholder={ar ? "ابحث في العنوان أو DOI..." : "Search title, DOI, author..."}
                 className="w-full rounded-full border border-[#0c1836]/15 bg-white px-4 py-2.5 pl-10 text-xs text-[#0c1836] placeholder-[#718096] focus:border-[#b88a3b] focus:outline-hidden"
               />
               <Search
@@ -412,6 +447,65 @@ function ResearchPage() {
             </div>
           </div>
 
+          {showCiteGuide && (
+            <div className="mt-6 rounded-2xl border border-[#b88a3b]/30 bg-white p-6 shadow-xs">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                <div>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#b88a3b]">
+                    {ar ? "توثيق المركز" : "Citing the Center"}
+                  </span>
+                  <p className="mt-1 text-sm font-semibold text-[#0c1836]">
+                    Alrohaimi Center for Cognitive Sovereignty &amp; Civilizational Transformation (Abdulmohsen H. Alrohaimi, founder). Riyadh, Saudi Arabia. https://alrohaimicenter.org
+                  </p>
+                  <p className="mt-1 font-mono text-xs text-[#4e5e7b]">
+                    ORCID 0000-0001-9107-773X · Scopus Author ID 56422212800
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopy(
+                      "center-cite",
+                      "Alrohaimi Center for Cognitive Sovereignty & Civilizational Transformation (Abdulmohsen H. Alrohaimi, founder). Riyadh, Saudi Arabia. https://alrohaimicenter.org",
+                    )
+                  }
+                  className="shrink-0 rounded-full border border-[#0c1836]/15 bg-[#fbf9f5] px-4 py-2 text-xs font-bold text-[#0c1836] hover:border-[#b88a3b]"
+                >
+                  {copiedId === "center-cite" ? "Copied" : "Copy Center Citation"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Strand Filter Pills */}
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedStrand("all")}
+              className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                selectedStrand === "all"
+                  ? "bg-[#0c1836] text-[#dfbe7a]"
+                  : "border border-[#0c1836]/10 bg-white text-[#0c1836] hover:bg-[#f5f0e6]"
+              }`}
+            >
+              {ar ? `الكل (${cmsState.papers.length})` : `All (${cmsState.papers.length})`}
+            </button>
+            {strands.map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setSelectedStrand(st)}
+                className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                  selectedStrand === st
+                    ? "bg-[#0c1836] text-[#dfbe7a]"
+                    : "border border-[#0c1836]/10 bg-white text-[#0c1836] hover:bg-[#f5f0e6]"
+                }`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+
           <div className="mt-8 divide-y divide-[#0c1836]/10">
             {filteredPubs.map((pub) => (
               <div
@@ -419,58 +513,61 @@ function ResearchPage() {
                 className="group flex flex-col lg:flex-row lg:items-center justify-between gap-6 py-6 transition-colors hover:bg-white/60 rounded-2xl px-4"
               >
                 <div className="max-w-3xl">
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#b88a3b]">
-                      {ar ? pub.arabicCategory : pub.category}
+                      {pub.paperType}
                     </span>
                     <span className="text-[#0c1836]/20">·</span>
-                    <span className="font-mono text-xs text-[#718096]">{pub.year}</span>
+                    <span className="font-mono text-xs text-[#718096]">{pub.date}</span>
                     <span className="text-[#0c1836]/20">·</span>
                     <span className="rounded-full bg-[#f5f0e6] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0c1836] border border-[#0c1836]/10">
-                      {ar ? "بناء نظري" : "Theoretical Construct"}
+                      {ar ? pub.arabicStatus : pub.status}
                     </span>
                   </div>
 
                   <h3 className="mt-2 font-display text-lg font-bold text-[#0c1836] group-hover:text-[#b88a3b] transition-colors">
-                    {ar ? pub.title.ar : pub.title.en}
+                    {ar ? pub.title.ar || pub.title.en : pub.title.en}
                   </h3>
 
                   <p className="mt-2 text-xs leading-relaxed text-[#4e5e7b]">
-                    {ar ? pub.description.ar : pub.description.en}
+                    {ar ? pub.description.ar || pub.description.en : pub.description.en}
                   </p>
 
                   <p className="mt-2 font-mono text-[11px] text-[#718096]">
-                    {ar ? "المؤلف:" : "Author:"} {pub.author} · {pub.publisher}
+                    {ar ? "المؤلف:" : "Author:"} {pub.author} · {ar ? pub.arabicStrand : pub.strand}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleCopy(pub.id, pub.citation)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#0c1836]/15 bg-white px-4 py-2 text-xs font-bold text-[#0c1836] shadow-2xs hover:border-[#b88a3b] transition-all"
+                    onClick={() => handleCopy(`${pub.id}-bib`, generateBibtex(pub))}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#0c1836]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#0c1836] shadow-2xs hover:border-[#b88a3b] transition-all"
                   >
-                    {copiedId === pub.id ? (
-                      <>
-                        <Check size={13} className="text-emerald-600" />
-                        <span>{ar ? "تم النسخ" : "Copied"}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={13} />
-                        <span>{ar ? "نسخ التوثيق" : "Cite"}</span>
-                      </>
-                    )}
+                    {copiedId === `${pub.id}-bib` ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                    <span>{copiedId === `${pub.id}-bib` ? "BibTeX Copied" : "BibTeX"}</span>
                   </button>
 
-                  <a
-                    href={pub.downloadUrl}
-                    download
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0c1836] px-4 py-2 text-xs font-bold text-[#dfbe7a] shadow-2xs hover:bg-[#1a2d5a] transition-all"
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(`${pub.id}-ris`, generateRis(pub))}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#0c1836]/15 bg-white px-3.5 py-2 text-xs font-bold text-[#0c1836] shadow-2xs hover:border-[#b88a3b] transition-all"
                   >
-                    <Download size={13} />
-                    <span>{ar ? "تحميل PDF" : "PDF"}</span>
-                  </a>
+                    {copiedId === `${pub.id}-ris` ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                    <span>{copiedId === `${pub.id}-ris` ? "RIS Copied" : "RIS"}</span>
+                  </button>
+
+                  {pub.doi && (
+                    <a
+                      href={pub.doi}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#0c1836] px-4 py-2 text-xs font-bold text-[#dfbe7a] shadow-2xs hover:bg-[#1a2d5a] transition-all"
+                    >
+                      <span>DOI</span>
+                      <ArrowUpRight size={13} />
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

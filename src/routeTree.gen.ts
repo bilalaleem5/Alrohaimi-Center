@@ -11,10 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FoundationalWorksRouteImport } from './routes/foundational-works'
+import { Route as FounderRouteImport } from './routes/founder'
+import { Route as IdeasRouteImport } from './routes/ideas'
 import { Route as IntellectualSystemRouteImport } from './routes/intellectual-system'
 import { Route as KnowledgeRouteImport } from './routes/knowledge'
+import { Route as NetworkRouteImport } from './routes/network'
+import { Route as NewsRouteImport } from './routes/news'
 import { Route as PartnershipsRouteImport } from './routes/partnerships'
 import { Route as ProgramsRouteImport } from './routes/programs'
 import { Route as ResearchRouteImport } from './routes/research'
@@ -32,6 +37,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -42,6 +52,16 @@ const FoundationalWorksRoute = FoundationalWorksRouteImport.update({
   path: '/foundational-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FounderRoute = FounderRouteImport.update({
+  id: '/founder',
+  path: '/founder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdeasRoute = IdeasRouteImport.update({
+  id: '/ideas',
+  path: '/ideas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IntellectualSystemRoute = IntellectualSystemRouteImport.update({
   id: '/intellectual-system',
   path: '/intellectual-system',
@@ -50,6 +70,16 @@ const IntellectualSystemRoute = IntellectualSystemRouteImport.update({
 const KnowledgeRoute = KnowledgeRouteImport.update({
   id: '/knowledge',
   path: '/knowledge',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NetworkRoute = NetworkRouteImport.update({
+  id: '/network',
+  path: '/network',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewsRoute = NewsRouteImport.update({
+  id: '/news',
+  path: '/news',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartnershipsRoute = PartnershipsRouteImport.update({
@@ -86,10 +116,15 @@ const UnitsRoute = UnitsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
   '/foundational-works': typeof FoundationalWorksRoute
+  '/founder': typeof FounderRoute
+  '/ideas': typeof IdeasRoute
   '/intellectual-system': typeof IntellectualSystemRoute
   '/knowledge': typeof KnowledgeRoute
+  '/network': typeof NetworkRoute
+  '/news': typeof NewsRoute
   '/partnerships': typeof PartnershipsRoute
   '/programs': typeof ProgramsRoute
   '/research': typeof ResearchRoute
@@ -100,10 +135,15 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
   '/foundational-works': typeof FoundationalWorksRoute
+  '/founder': typeof FounderRoute
+  '/ideas': typeof IdeasRoute
   '/intellectual-system': typeof IntellectualSystemRoute
   '/knowledge': typeof KnowledgeRoute
+  '/network': typeof NetworkRoute
+  '/news': typeof NewsRoute
   '/partnerships': typeof PartnershipsRoute
   '/programs': typeof ProgramsRoute
   '/research': typeof ResearchRoute
@@ -115,10 +155,15 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
   '/contact': typeof ContactRoute
   '/foundational-works': typeof FoundationalWorksRoute
+  '/founder': typeof FounderRoute
+  '/ideas': typeof IdeasRoute
   '/intellectual-system': typeof IntellectualSystemRoute
   '/knowledge': typeof KnowledgeRoute
+  '/network': typeof NetworkRoute
+  '/news': typeof NewsRoute
   '/partnerships': typeof PartnershipsRoute
   '/programs': typeof ProgramsRoute
   '/research': typeof ResearchRoute
@@ -131,10 +176,15 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/admin'
     | '/contact'
     | '/foundational-works'
+    | '/founder'
+    | '/ideas'
     | '/intellectual-system'
     | '/knowledge'
+    | '/network'
+    | '/news'
     | '/partnerships'
     | '/programs'
     | '/research'
@@ -145,10 +195,15 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/admin'
     | '/contact'
     | '/foundational-works'
+    | '/founder'
+    | '/ideas'
     | '/intellectual-system'
     | '/knowledge'
+    | '/network'
+    | '/news'
     | '/partnerships'
     | '/programs'
     | '/research'
@@ -159,10 +214,15 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/admin'
     | '/contact'
     | '/foundational-works'
+    | '/founder'
+    | '/ideas'
     | '/intellectual-system'
     | '/knowledge'
+    | '/network'
+    | '/news'
     | '/partnerships'
     | '/programs'
     | '/research'
@@ -174,10 +234,15 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
   ContactRoute: typeof ContactRoute
   FoundationalWorksRoute: typeof FoundationalWorksRoute
+  FounderRoute: typeof FounderRoute
+  IdeasRoute: typeof IdeasRoute
   IntellectualSystemRoute: typeof IntellectualSystemRoute
   KnowledgeRoute: typeof KnowledgeRoute
+  NetworkRoute: typeof NetworkRoute
+  NewsRoute: typeof NewsRoute
   PartnershipsRoute: typeof PartnershipsRoute
   ProgramsRoute: typeof ProgramsRoute
   ResearchRoute: typeof ResearchRoute
@@ -202,6 +267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -216,6 +288,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FoundationalWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/founder': {
+      id: '/founder'
+      path: '/founder'
+      fullPath: '/founder'
+      preLoaderRoute: typeof FounderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ideas': {
+      id: '/ideas'
+      path: '/ideas'
+      fullPath: '/ideas'
+      preLoaderRoute: typeof IdeasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/intellectual-system': {
       id: '/intellectual-system'
       path: '/intellectual-system'
@@ -228,6 +314,20 @@ declare module '@tanstack/react-router' {
       path: '/knowledge'
       fullPath: '/knowledge'
       preLoaderRoute: typeof KnowledgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/network': {
+      id: '/network'
+      path: '/network'
+      fullPath: '/network'
+      preLoaderRoute: typeof NetworkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news': {
+      id: '/news'
+      path: '/news'
+      fullPath: '/news'
+      preLoaderRoute: typeof NewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partnerships': {
@@ -278,10 +378,15 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
   ContactRoute: ContactRoute,
   FoundationalWorksRoute: FoundationalWorksRoute,
+  FounderRoute: FounderRoute,
+  IdeasRoute: IdeasRoute,
   IntellectualSystemRoute: IntellectualSystemRoute,
   KnowledgeRoute: KnowledgeRoute,
+  NetworkRoute: NetworkRoute,
+  NewsRoute: NewsRoute,
   PartnershipsRoute: PartnershipsRoute,
   ProgramsRoute: ProgramsRoute,
   ResearchRoute: ResearchRoute,

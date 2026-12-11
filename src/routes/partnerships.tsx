@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { InquiryForm } from "../components/forms";
+import { useCms } from "../lib/cms-store";
 import {
   PageHero,
   SectionLabel,
@@ -39,6 +40,10 @@ export const Route = createFileRoute("/partnerships")({
 function Partnerships() {
   const { lang } = useLanguage();
   const ar = lang === "ar";
+  const { state: cmsState } = useCms();
+  const networkMembers = cmsState.inquiries.filter(
+    (inq) => inq.publicNetworkConsent && inq.status === "reviewed",
+  );
   const [activeNode, setActiveNode] = useState<string>("RUH");
   const [activeTrack, setActiveTrack] = useState<number>(0);
 
@@ -274,6 +279,7 @@ function Partnerships() {
           </div>
 
           {/* Active Node Corridor Focus Panel */}
+          {activeNodeData && (
           <div className="mt-8 rounded-3xl border border-[#0c1836]/10 bg-white p-8 lg:p-10 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#0c1836]/10 pb-4">
               <div className="flex items-center gap-3">
@@ -296,6 +302,57 @@ function Partnerships() {
               {activeNodeData.agenda}
             </p>
           </div>
+          )}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          4B. RESEARCH NETWORK (Reviewed & Consented Members)
+          ===================================================================== */}
+      <section className="border-b border-[#0c1836]/10 bg-white py-16 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-5 lg:px-10">
+          <div className="mb-8">
+            <SectionLabel>{ar ? "الشبكة البحثية المعتمدة" : "Research Network"}</SectionLabel>
+            <h2 className="font-display text-2xl font-black text-[#0c1836] md:text-4xl">
+              {ar ? "الباحثون والمؤسسات المتعاونة" : "Researchers & Institutions in the Network"}
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-[#4e5e7b]">
+              {ar
+                ? "الباحثون والمؤسسات التي تعمل مع المركز ووافقت على إدراجها هنا بعد مراجعة الطلب."
+                : "Researchers and institutions working with the Center who have agreed to be listed here. Listing is by consent, and only after the Center has reviewed the request."}
+            </p>
+          </div>
+
+          {networkMembers.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#0c1836]/20 bg-[#fbf9f5] p-8 text-center text-sm text-[#4e5e7b]">
+              {ar
+                ? "لا يوجد أعضاء مدرجون بعد. تظهر الإدخالات الأولى فور مراجعة الطلبات واعتمادها من لوحة الإدارة."
+                : "No members are listed yet. The first entries appear once requests are reviewed."}
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {networkMembers.map((m) => (
+                <div key={m.id} className="rounded-2xl border border-[#0c1836]/10 bg-[#fbf9f5] p-6">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#b88a3b]">
+                    {m.country || "International"}
+                  </span>
+                  <h3 className="mt-1 font-display text-lg font-bold text-[#0c1836]">{m.fullName}</h3>
+                  <p className="text-xs font-semibold text-[#4e5e7b]">{m.organization}</p>
+                  <p className="mt-2 text-xs text-[#4e5e7b]">{m.subjectOrTrack}</p>
+                  {m.links && (
+                    <a
+                      href={m.links}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-block font-mono text-[11px] text-amber-800 hover:underline"
+                    >
+                      Profile / ORCID
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

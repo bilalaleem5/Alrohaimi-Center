@@ -23,7 +23,9 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { nav, centerInfo, type Lang } from "../lib/content";
+import { useCms } from "../lib/cms-store";
 import { SearchModal } from "./SearchModal";
+import { VisualEditor } from "./VisualEditor";
 
 const LanguageContext = createContext<{
   lang: Lang;
@@ -175,7 +177,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       {/* Ultra-Modern Floating Glass Island Header */}
-      <div className={`sticky top-3 sm:top-4 z-50 w-full px-3 sm:px-6 lg:px-8 transition-all duration-500`}>
+      <div className="sticky top-3 sm:top-4 z-40 w-full px-3 sm:px-6 lg:px-8 transition-all duration-500">
         <div className="relative mx-auto max-w-[1600px]">
           {/* Subtle Mirror Floor Reflection */}
           <div
@@ -187,10 +189,10 @@ export function Shell({ children }: { children: ReactNode }) {
           />
 
           <header
-            className={`relative mx-auto flex w-full items-center justify-between rounded-2xl md:rounded-full border transition-all duration-500 ${
+            className={`relative mx-auto flex w-full items-center justify-between gap-4 rounded-2xl md:rounded-full border transition-all duration-500 ${
               scrolled
-                ? "h-[66px] bg-[#f5f0e6]/95 px-5 lg:px-8 border-[#b88a3b]/40 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.7),_inset_0_-1px_1px_rgba(184,138,59,0.15),_0_18px_45px_-10px_rgba(12,24,54,0.15)] backdrop-blur-2xl scale-[0.995]"
-                : "h-[78px] bg-[#f5f0e6]/90 px-6 lg:px-10 border-amber-900/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),_0_8px_30px_-5px_rgba(12,24,54,0.06)] backdrop-blur-xl"
+                ? "h-[66px] bg-[#f5f0e6]/95 px-5 lg:px-7 border-[#b88a3b]/40 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.7),_inset_0_-1px_1px_rgba(184,138,59,0.15),_0_18px_45px_-10px_rgba(12,24,54,0.15)] backdrop-blur-2xl"
+                : "h-[76px] bg-[#f5f0e6]/90 px-5 lg:px-8 border-amber-900/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),_0_8px_30px_-5px_rgba(12,24,54,0.06)] backdrop-blur-xl"
             }`}
           >
             {/* Mirror Top Specular Reflection Glare */}
@@ -198,194 +200,62 @@ export function Shell({ children }: { children: ReactNode }) {
             
             {/* Subtle Diagonal Mirror Glass Sheen */}
             <div
-              className={`pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/25 to-white/60 transition-opacity duration-700 ${
+              className={`pointer-events-none absolute inset-0 rounded-2xl md:rounded-full bg-gradient-to-tr from-transparent via-white/25 to-white/60 transition-opacity duration-700 ${
                 scrolled ? "opacity-100" : "opacity-40"
               }`}
             />
 
             {/* Left: Brand Identity */}
-            <div className="relative z-10 flex flex-1 items-center justify-start min-w-0">
+            <div className="relative z-10 flex shrink-0 items-center justify-start">
               <Link
                 to="/"
-                className="group flex shrink-0 items-center gap-3 transition-transform duration-300 hover:scale-[1.01]"
+                className="group flex shrink-0 items-center gap-2.5 transition-transform duration-300 hover:scale-[1.01]"
                 aria-label={ar ? "الرئيسية" : "Home"}
               >
                 <div
                   className="relative flex shrink-0 items-center justify-center transition-all duration-500 group-hover:scale-105"
                 >
-                  <RoyalEmblem size={scrolled ? 48 : 58} />
+                  <RoyalEmblem size={scrolled ? 44 : 52} />
                 </div>
 
-                {/* Name Split */}
+                {/* Brand Title */}
                 <div className="flex flex-col min-w-0 justify-center">
-                  <div className="flex items-center">
-                    <span className="font-sans text-[11px] lg:text-[12px] font-semibold uppercase tracking-wider text-amber-800/90 leading-tight whitespace-nowrap">
-                      {ar ? "الدكتور عبدالمحسن" : "Dr. Abdulmohsen"}
-                    </span>
-                  </div>
-
                   <span className="font-serif text-[15px] lg:text-[17px] font-bold text-[#0c1836] tracking-tight transition-colors group-hover:text-amber-800 leading-tight whitespace-nowrap">
                     {ar ? "مركز الرحيمي" : "Alrohaimi Center"}
-                  </span>
-
-                  <span className="hidden sm:block font-mono text-[8.5px] uppercase tracking-wider text-amber-700/80 font-medium leading-tight whitespace-nowrap">
-                    {ar ? "للسيادة الإدراكية والتحول الحضاري" : "Cognitive Sovereignty & Civilizational Transformation"}
                   </span>
                 </div>
               </Link>
             </div>
 
-            {/* Center: Clean Primary Navigation Island (ZERO HORIZONTAL SCROLLBAR) */}
-            <div className="relative z-20 hidden xl:flex items-center justify-center shrink-0">
+            {/* Center: Clean Primary Navigation Island */}
+            <div className="relative z-20 hidden xl:flex flex-1 items-center justify-center min-w-0">
               <nav
-                className={`flex items-center gap-1 rounded-full border border-amber-900/10 bg-[#f4efe4]/90 p-1 shadow-inner backdrop-blur-md transition-all duration-300 ${
-                  scrolled ? "scale-[0.98] py-0.5" : "py-1"
+                className={`flex items-center gap-0.5 rounded-full border border-amber-900/10 bg-[#f4efe4]/90 p-1 shadow-inner backdrop-blur-md transition-all duration-300 ${
+                  scrolled ? "py-0.5" : "py-1"
                 }`}
                 aria-label="Primary Navigation"
               >
-                {/* 1. Home */}
-                <Link
-                  to="/"
-                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold tracking-normal transition-all duration-200 ${
-                    pathname === "/"
-                      ? "bg-[#0c1836] text-[#dfbe7a] shadow-md scale-[1.02]"
-                      : "text-[#0c1836]/75 hover:bg-white/85 hover:text-[#0c1836]"
-                  }`}
-                >
-                  {ar ? "الرئيسية" : "Home"}
-                </Link>
-
-                {/* 2. About */}
-                <Link
-                  to="/about"
-                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold tracking-normal transition-all duration-200 ${
-                    pathname === "/about" || pathname.startsWith("/about/")
-                      ? "bg-[#0c1836] text-[#dfbe7a] shadow-md scale-[1.02]"
-                      : "text-[#0c1836]/75 hover:bg-white/85 hover:text-[#0c1836]"
-                  }`}
-                >
-                  {ar ? "عن المركز" : "About"}
-                </Link>
-
-                {/* 3. Dropdown: Intellectual System & Research */}
-                <div
-                  className="relative"
-                  onMouseEnter={handleMouseEnter}
-                  onMouseLeave={handleMouseLeave}
-                >
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDropdownOpen((v) => !v);
-                    }}
-                    className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold tracking-normal transition-all duration-200 ${
-                      isResearchActive
-                        ? "bg-[#0c1836] text-[#dfbe7a] shadow-md scale-[1.02]"
-                        : "text-[#0c1836]/75 hover:bg-white/85 hover:text-[#0c1836]"
-                    }`}
-                  >
-                    <span>{ar ? "المنظومة الفكرية والأبحاث" : "Research & System"}</span>
-                    <ChevronDown
-                      size={13}
-                      className={`transition-transform duration-200 ${
-                        dropdownOpen ? "rotate-180 text-amber-700" : ""
+                {nav[lang].map(([to, label]) => {
+                  const active = pathname === to || pathname.startsWith(to + "/");
+                  return (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={`whitespace-nowrap rounded-full px-2.5 2xl:px-3 py-1.5 text-[11.5px] 2xl:text-xs font-semibold tracking-normal transition-all duration-200 ${
+                        active
+                          ? "bg-[#0c1836] text-[#dfbe7a] shadow-md"
+                          : "text-[#0c1836]/75 hover:bg-white/85 hover:text-[#0c1836]"
                       }`}
-                    />
-                  </button>
-
-                  {dropdownOpen && (
-                    <div
-                      className={`absolute top-full pt-2 w-80 z-50 animate-fadeIn ${
-                        ar ? "right-0 text-right" : "left-0 text-left"
-                      }`}
-                      onMouseEnter={handleMouseEnter}
-                      onMouseLeave={handleMouseLeave}
                     >
-                      <div className="rounded-2xl border border-amber-900/15 bg-white/95 p-2 shadow-2xl backdrop-blur-2xl">
-                        <div className="space-y-1">
-                          {researchSubLinks.map((item) => {
-                            const isSubActive = pathname === item.to;
-                            return (
-                              <Link
-                                key={item.to}
-                                to={item.to}
-                                onClick={() => setDropdownOpen(false)}
-                                className={`block rounded-xl px-3.5 py-2.5 transition-all ${
-                                  isSubActive
-                                    ? "bg-[#0c1836] text-[#dfbe7a]"
-                                    : "text-[#0c1836] hover:bg-[#f5f0e6]"
-                                }`}
-                              >
-                                <div className="font-display text-xs font-bold">{item.label}</div>
-                                <div
-                                  className={`mt-0.5 text-[10px] leading-tight ${
-                                    isSubActive ? "text-[#dfbe7a]/80" : "text-[#718096]"
-                                  }`}
-                                >
-                                  {item.desc}
-                                </div>
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* 4. Programs */}
-                <Link
-                  to="/programs"
-                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold tracking-normal transition-all duration-200 ${
-                    pathname === "/programs" || pathname.startsWith("/programs/")
-                      ? "bg-[#0c1836] text-[#dfbe7a] shadow-md scale-[1.02]"
-                      : "text-[#0c1836]/75 hover:bg-white/85 hover:text-[#0c1836]"
-                  }`}
-                >
-                  {ar ? "البرامج" : "Programs"}
-                </Link>
-
-                {/* 5. Units */}
-                <Link
-                  to="/units"
-                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold tracking-normal transition-all duration-200 ${
-                    pathname === "/units" || pathname.startsWith("/units/")
-                      ? "bg-[#0c1836] text-[#dfbe7a] shadow-md scale-[1.02]"
-                      : "text-[#0c1836]/75 hover:bg-white/85 hover:text-[#0c1836]"
-                  }`}
-                >
-                  {ar ? "الوحدات" : "Units"}
-                </Link>
-
-                {/* 6. Partnerships */}
-                <Link
-                  to="/partnerships"
-                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold tracking-normal transition-all duration-200 ${
-                    pathname === "/partnerships" || pathname.startsWith("/partnerships/")
-                      ? "bg-[#0c1836] text-[#dfbe7a] shadow-md scale-[1.02]"
-                      : "text-[#0c1836]/75 hover:bg-white/85 hover:text-[#0c1836]"
-                  }`}
-                >
-                  {ar ? "الشراكات" : "Partnerships"}
-                </Link>
-
-                {/* 7. Contact */}
-                <Link
-                  to="/contact"
-                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold tracking-normal transition-all duration-200 ${
-                    pathname === "/contact" || pathname.startsWith("/contact/")
-                      ? "bg-[#0c1836] text-[#dfbe7a] shadow-md scale-[1.02]"
-                      : "text-[#0c1836]/75 hover:bg-white/85 hover:text-[#0c1836]"
-                  }`}
-                >
-                  {ar ? "تواصل معنا" : "Contact"}
-                </Link>
+                      {label}
+                    </Link>
+                  );
+                })}
               </nav>
             </div>
 
-            {/* Right: Language Switcher Pill + Mobile Menu Toggle (Search Button Removed) */}
-            <div className="relative z-10 flex flex-1 items-center justify-end gap-1.5 sm:gap-2.5 min-w-0">
+            {/* Right: Language Switcher Pill + Mobile Menu Toggle */}
+            <div className="relative z-10 flex shrink-0 items-center justify-end gap-2">
               {/* Sleek Modern Language Toggle Pill */}
               <div className="flex items-center rounded-full border border-amber-900/15 bg-[#f5f0e6]/90 p-0.5 sm:p-1 shadow-xs">
                 <button
@@ -430,98 +300,20 @@ export function Shell({ children }: { children: ReactNode }) {
           {open && (
             <nav className="mt-2 rounded-2xl border border-amber-900/15 bg-white/95 p-4 shadow-2xl backdrop-blur-2xl xl:hidden">
               <div className="grid gap-1">
-                <Link
-                  to="/"
-                  className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
-                    pathname === "/" ? "bg-[#0c1836] text-[#dfbe7a]" : "text-[#0c1836] hover:bg-[#f5f0e6]"
-                  }`}
-                >
-                  {ar ? "الرئيسية" : "Home"}
-                </Link>
-
-                <Link
-                  to="/about"
-                  className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
-                    pathname === "/about" ? "bg-[#0c1836] text-[#dfbe7a]" : "text-[#0c1836] hover:bg-[#f5f0e6]"
-                  }`}
-                >
-                  {ar ? "عن المركز" : "About the Center"}
-                </Link>
-
-                {/* Mobile Submenu Accordion */}
-                <div className="rounded-xl border border-amber-900/10 bg-[#fbf9f5] p-2">
-                  <button
-                    type="button"
-                    onClick={() => setMobileResearchOpen((v) => !v)}
-                    className={`flex w-full items-center justify-between px-3 py-2 text-sm font-bold transition-all ${
-                      isResearchActive ? "text-amber-800" : "text-[#0c1836]"
-                    }`}
-                  >
-                    <span>{ar ? "المنظومة الفكرية والأبحاث" : "Intellectual System & Research"}</span>
-                    <ChevronDown
-                      size={16}
-                      className={`transition-transform duration-200 ${
-                        mobileResearchOpen ? "rotate-180 text-amber-700" : ""
+                {nav[lang].map(([to, label]) => {
+                  const active = pathname === to || pathname.startsWith(to + "/");
+                  return (
+                    <Link
+                      key={to}
+                      to={to}
+                      className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+                        active ? "bg-[#0c1836] text-[#dfbe7a]" : "text-[#0c1836] hover:bg-[#f5f0e6]"
                       }`}
-                    />
-                  </button>
-                  {mobileResearchOpen && (
-                    <div className="mt-1 space-y-1 border-t border-amber-900/10 pt-2 ps-2">
-                      {researchSubLinks.map((item) => {
-                        const isSubActive = pathname === item.to;
-                        return (
-                          <Link
-                            key={item.to}
-                            to={item.to}
-                            className={`block rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
-                              isSubActive
-                                ? "bg-[#0c1836] text-[#dfbe7a]"
-                                : "text-[#4e5e7b] hover:bg-white hover:text-[#0c1836]"
-                            }`}
-                          >
-                            {item.label}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                <Link
-                  to="/programs"
-                  className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
-                    pathname === "/programs" ? "bg-[#0c1836] text-[#dfbe7a]" : "text-[#0c1836] hover:bg-[#f5f0e6]"
-                  }`}
-                >
-                  {ar ? "البرامج" : "Programs"}
-                </Link>
-
-                <Link
-                  to="/units"
-                  className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
-                    pathname === "/units" ? "bg-[#0c1836] text-[#dfbe7a]" : "text-[#0c1836] hover:bg-[#f5f0e6]"
-                  }`}
-                >
-                  {ar ? "الوحدات والمختبرات" : "Units & Labs"}
-                </Link>
-
-                <Link
-                  to="/partnerships"
-                  className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
-                    pathname === "/partnerships" ? "bg-[#0c1836] text-[#dfbe7a]" : "text-[#0c1836] hover:bg-[#f5f0e6]"
-                  }`}
-                >
-                  {ar ? "الشراكات" : "Partnerships"}
-                </Link>
-
-                <Link
-                  to="/contact"
-                  className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
-                    pathname === "/contact" ? "bg-[#0c1836] text-[#dfbe7a]" : "text-[#0c1836] hover:bg-[#f5f0e6]"
-                  }`}
-                >
-                  {ar ? "تواصل معنا" : "Contact"}
-                </Link>
+                    >
+                      {label}
+                    </Link>
+                  );
+                })}
               </div>
             </nav>
           )}
@@ -535,6 +327,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
       {/* Prestige Royal Navy Footer */}
       <Footer />
+
+      {/* Site-Wide Visual Text & Image Editor / Override Engine */}
+      <VisualEditor />
     </div>
   );
 }
@@ -542,12 +337,23 @@ export function Shell({ children }: { children: ReactNode }) {
 function Footer() {
   const { lang } = useLanguage();
   const ar = lang === "ar";
+  const cms = useCms();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) setSubscribed(true);
+    if (email) {
+      cms.addInquiry({
+        source: "newsletter",
+        fullName: email,
+        organization: "Newsletter Subscriber",
+        email,
+        subjectOrTrack: "Center Knowledge Dispatch",
+        message: "Subscribed via website footer newsletter form.",
+      });
+      setSubscribed(true);
+    }
   };
 
   return (
@@ -694,6 +500,14 @@ function Footer() {
             <p>
               © 2026 {ar ? centerInfo.name.ar : centerInfo.name.en}.{" "}
               {ar ? "جميع الحقوق محفوظة." : "All Rights Reserved."}
+              {" · "}
+              <Link to="/ideas" className="hover:text-amber-700 transition-colors">
+                {ar ? "الأفكار" : "Ideas"}
+              </Link>
+              {" · "}
+              <Link to="/news" className="hover:text-amber-700 transition-colors">
+                {ar ? "الأخبار" : "News"}
+              </Link>
             </p>
             <p className="text-[10px] sm:text-xs">
               {ar ? "تم الإنشاء بواسطة" : "Created by"}{" "}
